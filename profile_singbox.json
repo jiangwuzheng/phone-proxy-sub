@@ -1,0 +1,127 @@
+{
+  "log": {
+    "level": "warn",
+    "timestamp": true
+  },
+  "dns": {
+    "servers": [
+      {
+        "type": "https",
+        "tag": "dns-cn",
+        "server": "223.5.5.5",
+        "server_port": 443,
+        "path": "/dns-query"
+      },
+      {
+        "type": "https",
+        "tag": "dns-us",
+        "server": "1.1.1.1",
+        "server_port": 443,
+        "path": "/dns-query",
+        "detour": "agy"
+      }
+    ],
+    "rules": [
+      {
+        "rule_set": [
+          "geosite-cn"
+        ],
+        "action": "route",
+        "server": "dns-cn"
+      },
+      {
+        "domain_suffix": [
+          "gstatic.com",
+          "googleapis.com",
+          "openai.com",
+          "anthropic.com",
+          "github.com",
+          "youtube.com"
+        ],
+        "action": "route",
+        "server": "dns-us"
+      }
+    ],
+    "final": "dns-us",
+    "strategy": "prefer_ipv4"
+  },
+  "inbounds": [
+    {
+      "type": "tun",
+      "tag": "tun-in",
+      "address": [
+        "172.19.0.1/30"
+      ],
+      "auto_route": true,
+      "strict_route": true,
+      "stack": "system"
+    }
+  ],
+  "outbounds": [
+    {
+      "type": "direct",
+      "tag": "direct"
+    },
+    {
+      "type": "http",
+      "tag": "agy",
+      "server": "138.199.35.217",
+      "server_port": 9002,
+      "username": "null",
+      "password": "null",
+      "tls": {
+        "enabled": true,
+        "insecure": true
+      }
+    }
+  ],
+  "route": {
+    "default_domain_resolver": {
+      "server": "dns-us"
+    },
+    "rules": [
+      {
+        "rule_set": [
+          "geosite-cn"
+        ],
+        "action": "route",
+        "outbound": "direct"
+      },
+      {
+        "rule_set": [
+          "geoip-cn"
+        ],
+        "action": "route",
+        "outbound": "direct"
+      },
+      {
+        "domain_suffix": [
+          "gstatic.com",
+          "googleapis.com",
+          "openai.com",
+          "anthropic.com",
+          "github.com",
+          "youtube.com",
+          "google.com"
+        ],
+        "action": "route",
+        "outbound": "agy"
+      }
+    ],
+    "rule_set": [
+      {
+        "tag": "geosite-cn",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/jiangwuzheng/phone-proxy-sub/main/geosite-cn.srs"
+      },
+      {
+        "tag": "geoip-cn",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/jiangwuzheng/phone-proxy-sub/main/geoip-cn.srs"
+      }
+    ],
+    "final": "agy"
+  }
+}
